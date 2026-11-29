@@ -645,3 +645,5 @@ function downloadQR() {
 qrType.addEventListener("change", renderFields);
 renderFields();
 animateScrambleTitle();
+
+npm i @vercel/analytics

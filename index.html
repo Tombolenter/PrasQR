@@ -7,6 +7,8 @@
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <div id="toastContainer" class="toast-container" aria-live="assertive" aria-atomic="true"></div>
+
   <header class="topbar">
     <a class="brand" href="index.html" aria-label="PrasQR, muat ulang halaman">
       <span>Pras<span class="brand-accent">QR</span></span>
@@ -168,13 +170,20 @@
   <div id="qrReaderResult" class="reader-result hidden">
     <span>Hasil pemindaian</span>
     <textarea id="qrReaderText" readonly placeholder="Isi QR akan muncul di sini"></textarea>
+    <a id="qrReaderLink" class="reader-link hidden" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka link</a>
     <button type="button" class="copy-result" id="copyResultBtn">Salin hasil</button>
   </div>
 </div>
       </aside>
     </section>
 
-    <footer>PrasQR <span>·</span> made by prasss404</footer>
+    <footer>
+      <p>PrasQR <span>·</span> made by prasss404</p>
+      <p>
+        Ada bug atau ide fitur?
+        <a href="https://instagram.com/prasss404" target="_blank" rel="noopener noreferrer">Hubungi kami di Instagram</a>
+      </p>
+    </footer>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>

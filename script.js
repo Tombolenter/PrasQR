@@ -691,6 +691,8 @@ const cameraBtn = document.getElementById("cameraBtn");
 const cameraStopBtn = document.getElementById("cameraStopBtn");
 const qrCameraPreview = document.getElementById("qrCameraPreview");
 const qrVideo = document.getElementById("qrVideo");
+const torchBtn = document.getElementById("torchBtn");
+const switchCameraBtn = document.getElementById("switchCameraBtn");
 const qrReaderCanvas = document.getElementById("qrReaderCanvas");
 const qrReaderResult = document.getElementById("qrReaderResult");
 const qrReaderText = document.getElementById("qrReaderText");
@@ -699,6 +701,8 @@ const copyResultBtn = document.getElementById("copyResultBtn");
 let cameraStream = null;
 let cameraFrame = null;
 let lastDecodedValue = "";
+let currentFacing = "user";
+let torchEnabled = false;
 
 function showDecodedResult(value) {
   if (!value || value === lastDecodedValue) {
@@ -780,7 +784,64 @@ function stopCamera() {
   qrVideo.srcObject = null;
   qrCameraPreview.classList.add("hidden");
   cameraStopBtn.classList.add("hidden");
+  torchBtn.classList.add("hidden");
+  torchBtn.classList.remove("active");
+  torchEnabled = false;
   cameraBtn.textContent = "Buka kamera";
+}
+
+async function updateTorchAvailability() {
+  torchBtn.classList.add("hidden");
+  torchBtn.classList.remove("active");
+  torchEnabled = false;
+  torchBtn.textContent = "Nyalakan senter";
+
+  const track = cameraStream && cameraStream.getVideoTracks()[0];
+  if (!track) return;
+
+  const capabilities = track.getCapabilities ? track.getCapabilities() : {};
+  if (capabilities.torch) {
+    torchBtn.classList.remove("hidden");
+  }
+}
+
+async function startCamera(facing) {
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  if (cameraFrame) {
+    cancelAnimationFrame(cameraFrame);
+    cameraFrame = null;
+  }
+
+  try {
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facing } },
+        audio: false
+      });
+    } catch {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+    }
+
+    currentFacing = facing;
+    qrVideo.srcObject = cameraStream;
+    qrVideo.style.transform = facing === "user" ? "scaleX(-1)" : "none";
+    qrCameraPreview.classList.remove("hidden");
+    cameraStopBtn.classList.remove("hidden");
+    cameraBtn.textContent = "Kamera aktif";
+    await qrVideo.play();
+    await updateTorchAvailability();
+    cameraFrame = requestAnimationFrame(scanCameraFrame);
+  } catch {
+    stopCamera();
+    setStatus("Akses kamera ditolak atau tidak tersedia.", true);
+  }
 }
 
 function scanCameraFrame() {
@@ -819,27 +880,34 @@ cameraBtn.addEventListener("click", async () => {
 
   try {
     lastDecodedValue = "";
-    try {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "user" } },
-        audio: false
-      });
-    } catch {
-      cameraStream = await navigator.mediaDevices.getUserMedia({
-        video: true,
-        audio: false
-      });
-    }
+    await startCamera(currentFacing);
+  } catch {
+    setStatus("Kamera tidak dapat dibuka.", true);
+  }
+});
 
-    qrVideo.srcObject = cameraStream;
-    qrCameraPreview.classList.remove("hidden");
-    cameraStopBtn.classList.remove("hidden");
-    cameraBtn.textContent = "Kamera aktif";
-    await qrVideo.play();
-    cameraFrame = requestAnimationFrame(scanCameraFrame);
-  } catch (error) {
-    stopCamera();
-    setStatus("Akses kamera ditolak atau tidak tersedia.", true);
+switchCameraBtn.addEventListener("click", async () => {
+  lastDecodedValue = "";
+  await startCamera(currentFacing === "user" ? "environment" : "user");
+  setStatus(currentFacing === "user" ? "Menggunakan kamera depan." : "Menggunakan kamera belakang.");
+});
+
+torchBtn.addEventListener("click", async () => {
+  const track = cameraStream && cameraStream.getVideoTracks()[0];
+  if (!track) return;
+
+  try {
+    torchEnabled = !torchEnabled;
+    await track.applyConstraints({
+      advanced: [{ torch: torchEnabled }]
+    });
+    torchBtn.classList.toggle("active", torchEnabled);
+    torchBtn.textContent = torchEnabled ? "Matikan senter" : "Nyalakan senter";
+  } catch {
+    torchEnabled = false;
+    torchBtn.classList.remove("active");
+    torchBtn.textContent = "Nyalakan senter";
+    setStatus("Senter tidak didukung oleh kamera ini.", true);
   }
 });
 

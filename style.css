@@ -538,12 +538,61 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
   width: min(65%, 220px);
   height: min(65%, 220px);
   transform: translate(-50%, -50%);
-  border: 3px solid rgba(255, 255, 255, .95);
+  border: 2px solid rgba(255, 255, 255, .95);
   border-radius: 16px;
   box-shadow:
     0 0 0 9999px rgba(0, 0, 0, .18),
     inset 0 0 18px rgba(99, 91, 255, .25);
   pointer-events: none;
+}
+
+.scan-frame::before {
+  content: "";
+  position: absolute;
+  left: 8%;
+  width: 84%;
+  height: 3px;
+  border-radius: 999px;
+  background: #7c76ff;
+  box-shadow: 0 0 12px rgba(124, 118, 255, .9);
+  animation: qrScanLine 2s ease-in-out infinite;
+}
+
+@keyframes qrScanLine {
+  0%, 100% {
+    top: 10%;
+  }
+  50% {
+    top: 88%;
+  }
+}
+
+.camera-controls {
+  position: absolute;
+  left: 50%;
+  bottom: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+  transform: translateX(-50%);
+}
+
+.camera-control {
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, .35);
+  border-radius: 999px;
+  background: rgba(17, 17, 17, .78);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  backdrop-filter: blur(8px);
+}
+
+.camera-control.active {
+  background: var(--accent);
+  border-color: var(--accent);
 }
 
 .reader-result {

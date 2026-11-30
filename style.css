@@ -29,6 +29,65 @@ button {
   cursor: pointer;
 }
 
+.toast-container {
+  position: fixed;
+  top: 18px;
+  left: 50%;
+  z-index: 9999;
+  width: min(420px, calc(100% - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-bottom: 10px;
+  padding: 14px 16px;
+  border: 1px solid #fecaca;
+  border-radius: 12px;
+  background: #fff1f2;
+  color: #991b1b;
+  box-shadow: 0 14px 38px rgba(91, 33, 182, .16);
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.45;
+  pointer-events: auto;
+  animation: toastDropIn .28s ease-out, toastFadeOut .25s ease-in 3.75s forwards;
+}
+
+.toast::before {
+  content: "!";
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  border-radius: 50%;
+  background: #dc2626;
+  color: #fff;
+  font-size: 12px;
+}
+
+@keyframes toastDropIn {
+  from {
+    opacity: 0;
+    transform: translateY(-18px) scale(.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes toastFadeOut {
+  to {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+}
+
 .topbar {
   height: 76px;
   padding: 0 7%;
@@ -631,6 +690,21 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
   resize: vertical;
 }
 
+.reader-link {
+  display: block;
+  margin-top: 9px;
+  padding: 10px 12px;
+  border: 1px solid #dcdafe;
+  border-radius: 8px;
+  background: #f0efff;
+  color: var(--accent);
+  font-size: 12px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+  text-decoration: none;
+}
+
 .copy-result {
   width: 100%;
   min-height: 36px;
@@ -646,6 +720,24 @@ footer {
   color: var(--muted);
   text-align: center;
   font-size: 12px;
+}
+
+footer p {
+  margin: 0 0 6px;
+}
+
+footer p:last-child {
+  margin-bottom: 0;
+}
+
+footer a {
+  color: var(--accent);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+footer a:hover {
+  text-decoration: underline;
 }
 
 footer span {

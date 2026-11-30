@@ -5,10 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PrasQR - QR Code Generator</title>
   <link rel="stylesheet" href="style.css">
-  <script>
-    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
-  </script>
-  <script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>
 </head>
 <body>
   <header class="topbar">
@@ -135,14 +131,6 @@
   <div>
     <label for="downloadSize">Ukuran QR</label>
     <select id="downloadSize">
-      <option value="200">200 × 200 px</option>
-      <option value="300">300 × 300 px</option>
-      <option value="400">400 × 400 px</option>
-      <option value="500">500 × 500 px</option>
-      <option value="600">600 × 600 px</option>
-      <option value="700">700 × 700 px</option>
-      <option value="800">800 × 800 px</option>
-      <option value="900">900 × 900 px</option>
       <option value="1000">1000 × 1000 px</option>
       <option value="2000" selected>2000 × 2000 px</option>
       <option value="4000">4000 × 4000 px</option>
@@ -155,15 +143,40 @@
   <span>↓</span> Download QR Code
 </button>
 <p class="preview-footnote">Pilih format dan ukuran sebelum mengunduh.</p>
+
+<div class="reader-panel">
+  <h2>Pindai QR Code</h2>
+  <p class="reader-description">Unggah gambar atau gunakan kamera perangkat.</p>
+
+  <div class="reader-actions">
+    <label class="reader-button" for="qrImageInput">Unggah QR</label>
+    <input type="file" id="qrImageInput" accept="image/*" hidden>
+    <button type="button" class="reader-button" id="cameraBtn">Buka kamera</button>
+    <button type="button" class="reader-button stop hidden" id="cameraStopBtn">Matikan kamera</button>
+  </div>
+
+  <div id="qrCameraPreview" class="camera-preview hidden">
+    <video id="qrVideo" playsinline muted></video>
+    <div class="scan-frame" aria-hidden="true"></div>
+  </div>
+  <canvas id="qrReaderCanvas" hidden></canvas>
+
+  <div id="qrReaderResult" class="reader-result hidden">
+    <span>Hasil pemindaian</span>
+    <textarea id="qrReaderText" readonly placeholder="Isi QR akan muncul di sini"></textarea>
+    <button type="button" class="copy-result" id="copyResultBtn">Salin hasil</button>
+  </div>
+</div>
       </aside>
     </section>
 
-    <footer>© PrasQR <span>-</span> made by prasss404.</footer>
+    <footer>PrasQR <span>·</span> made by prasss404</footer>
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

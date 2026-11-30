@@ -332,7 +332,7 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 .generate-button, .download-button {
@@ -463,6 +463,132 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
 .preview-panel .preview-footnote {
   margin: 12px 0 0;
   font-size: 10px;
+}
+
+.reader-panel {
+  margin-top: 22px;
+  padding-top: 20px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+}
+
+.reader-panel h2 {
+  margin-bottom: 5px;
+  font-size: 16px;
+}
+
+.reader-description {
+  margin-bottom: 12px !important;
+}
+
+.reader-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.reader-actions .reader-button:last-child:nth-child(3),
+.reader-actions .stop {
+  grid-column: 1 / -1;
+}
+
+.reader-button, .copy-result {
+  display: grid;
+  place-items: center;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  cursor: pointer;
+}
+
+.reader-button.stop {
+  border-color: #fecaca;
+  background: #fff1f2;
+  color: #be123c;
+}
+
+#qrVideo {
+  width: 100%;
+  height: 260px;
+  border-radius: 10px;
+  background: #111;
+  object-fit: cover;
+}
+
+.camera-preview {
+  position: relative;
+  margin-top: 12px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: #111;
+}
+
+.camera-preview.hidden {
+  display: none;
+}
+
+.scan-frame {
+  position: absolute;
+  inset: 50%;
+  width: min(65%, 220px);
+  height: min(65%, 220px);
+  transform: translate(-50%, -50%);
+  border: 3px solid rgba(255, 255, 255, .95);
+  border-radius: 16px;
+  box-shadow:
+    0 0 0 9999px rgba(0, 0, 0, .18),
+    inset 0 0 18px rgba(99, 91, 255, .25);
+  pointer-events: none;
+}
+
+.reader-result {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #dedee7;
+  border-radius: 10px;
+  background: #fafaff;
+}
+
+.reader-result span {
+  display: block;
+  margin-bottom: 7px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.reader-result a, .reader-result textarea {
+  display: block;
+  width: 100%;
+  overflow-wrap: anywhere;
+  color: var(--accent);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.reader-result textarea {
+  min-height: 72px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+  color: var(--ink);
+  resize: vertical;
+}
+
+.copy-result {
+  width: 100%;
+  min-height: 36px;
+  margin-top: 9px;
+  border: 0;
+  background: #171717;
+  color: #fff;
 }
 
 footer {

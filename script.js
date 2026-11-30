@@ -202,6 +202,40 @@ function isValidHex(value) {
   return /^#[0-9A-Fa-f]{6}$/.test(value);
 }
 
+function getRelativeLuminance(hex) {
+  const channels = hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
+  const linear = channels.map(value =>
+    value <= 0.03928 ? value / 12.92 : Math.pow((value + 0.055) / 1.055, 2.4)
+  );
+
+  return 0.2126 * linear[0] + 0.7152 * linear[1] + 0.0722 * linear[2];
+}
+
+function getContrastRatio(firstHex, secondHex) {
+  const first = getRelativeLuminance(firstHex);
+  const second = getRelativeLuminance(secondHex);
+  const lighter = Math.max(first, second);
+  const darker = Math.min(first, second);
+
+  return (lighter + 0.05) / (darker + 0.05);
+}
+
+function hasSafeQRContrast() {
+  return getContrastRatio(foreground.value, background.value) >= 4.5;
+}
+
+function validateQRContrast(showMessage = true) {
+  if (hasSafeQRContrast()) {
+    if (showMessage) setStatus("");
+    return true;
+  }
+
+  if (showMessage) {
+    setStatus("Kontras warna QR terlalu rendah. Pilih warna dengan kontras yang lebih jelas.", true);
+  }
+  return false;
+}
+
 function clearPaletteSelection() {
   document.querySelectorAll(".swatch").forEach(button => {
     button.classList.remove("active");
@@ -212,6 +246,7 @@ function syncColorInputs(colorInput, hexInput) {
   colorInput.addEventListener("input", () => {
     hexInput.value = colorInput.value.toUpperCase();
     clearPaletteSelection();
+    validateQRContrast(true);
   });
 
   hexInput.addEventListener("change", () => {
@@ -221,6 +256,7 @@ function syncColorInputs(colorInput, hexInput) {
       colorInput.value = value;
       hexInput.value = value.toUpperCase();
       clearPaletteSelection();
+      validateQRContrast(true);
     } else {
       hexInput.value = colorInput.value.toUpperCase();
     }
@@ -353,6 +389,10 @@ function generateQR() {
   previewDescription.textContent = "Masukkan konten, lalu tekan tombol buat QR Code.";
 
   try {
+    if (!validateQRContrast(true)) {
+      return;
+    }
+
     const payload = getPayload();
 
     if (!window.QRCode) {
@@ -645,3 +685,181 @@ function downloadQR() {
 qrType.addEventListener("change", renderFields);
 renderFields();
 animateScrambleTitle();
+
+const qrImageInput = document.getElementById("qrImageInput");
+const cameraBtn = document.getElementById("cameraBtn");
+const cameraStopBtn = document.getElementById("cameraStopBtn");
+const qrCameraPreview = document.getElementById("qrCameraPreview");
+const qrVideo = document.getElementById("qrVideo");
+const qrReaderCanvas = document.getElementById("qrReaderCanvas");
+const qrReaderResult = document.getElementById("qrReaderResult");
+const qrReaderText = document.getElementById("qrReaderText");
+const copyResultBtn = document.getElementById("copyResultBtn");
+
+let cameraStream = null;
+let cameraFrame = null;
+let lastDecodedValue = "";
+
+function showDecodedResult(value) {
+  if (!value || value === lastDecodedValue) {
+    return;
+  }
+
+  lastDecodedValue = value;
+  if (cameraStream) {
+    stopCamera();
+  }
+  qrReaderResult.classList.remove("hidden");
+  qrReaderText.value = value;
+
+  setStatus("Isi QR Code berhasil dibaca.");
+}
+
+function decodeImage(image) {
+  if (!window.jsQR) {
+    setStatus("Library pembaca QR belum dimuat.", true);
+    return;
+  }
+
+  const canvas = qrReaderCanvas;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  const maxSize = 1600;
+  const scale = Math.min(1, maxSize / Math.max(image.naturalWidth || image.width, image.naturalHeight || image.height));
+
+  canvas.width = Math.round((image.naturalWidth || image.width) * scale);
+  canvas.height = Math.round((image.naturalHeight || image.height) * scale);
+  ctx.drawImage(image, 0, 0, canvas.width, canvas.height);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const result = window.jsQR(imageData.data, canvas.width, canvas.height);
+
+  if (result) {
+    showDecodedResult(result.data);
+  } else {
+    qrReaderResult.classList.remove("hidden");
+    qrReaderText.value = "";
+    setStatus("QR Code tidak ditemukan pada gambar.", true);
+  }
+}
+
+qrImageInput.addEventListener("change", () => {
+  const file = qrImageInput.files[0];
+  if (!file) return;
+
+  lastDecodedValue = "";
+
+  if (!file.type.startsWith("image/")) {
+    setStatus("Pilih file gambar.", true);
+    qrImageInput.value = "";
+    return;
+  }
+
+  const reader = new FileReader();
+  reader.onload = () => {
+    const image = new Image();
+    image.onload = () => decodeImage(image);
+    image.onerror = () => setStatus("Gambar tidak dapat dibaca.", true);
+    image.src = reader.result;
+  };
+  reader.onerror = () => setStatus("File gambar tidak dapat dibaca.", true);
+  reader.readAsDataURL(file);
+});
+
+function stopCamera() {
+  if (cameraFrame) {
+    cancelAnimationFrame(cameraFrame);
+    cameraFrame = null;
+  }
+
+  if (cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+  }
+
+  qrVideo.pause();
+  qrVideo.srcObject = null;
+  qrCameraPreview.classList.add("hidden");
+  cameraStopBtn.classList.add("hidden");
+  cameraBtn.textContent = "Buka kamera";
+}
+
+function scanCameraFrame() {
+  if (!cameraStream || qrVideo.readyState < 2) {
+    cameraFrame = requestAnimationFrame(scanCameraFrame);
+    return;
+  }
+
+  const canvas = qrReaderCanvas;
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  canvas.width = qrVideo.videoWidth;
+  canvas.height = qrVideo.videoHeight;
+  ctx.drawImage(qrVideo, 0, 0, canvas.width, canvas.height);
+
+  const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+  const result = window.jsQR ? window.jsQR(imageData.data, canvas.width, canvas.height) : null;
+
+  if (result) {
+    showDecodedResult(result.data);
+    return;
+  }
+
+  cameraFrame = requestAnimationFrame(scanCameraFrame);
+}
+
+cameraBtn.addEventListener("click", async () => {
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    setStatus("Kamera tidak didukung oleh browser ini.", true);
+    return;
+  }
+
+  if (!window.jsQR) {
+    setStatus("Library pembaca QR belum dimuat.", true);
+    return;
+  }
+
+  try {
+    lastDecodedValue = "";
+    try {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: "user" } },
+        audio: false
+      });
+    } catch {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        video: true,
+        audio: false
+      });
+    }
+
+    qrVideo.srcObject = cameraStream;
+    qrCameraPreview.classList.remove("hidden");
+    cameraStopBtn.classList.remove("hidden");
+    cameraBtn.textContent = "Kamera aktif";
+    await qrVideo.play();
+    cameraFrame = requestAnimationFrame(scanCameraFrame);
+  } catch (error) {
+    stopCamera();
+    setStatus("Akses kamera ditolak atau tidak tersedia.", true);
+  }
+});
+
+cameraStopBtn.addEventListener("click", () => {
+  stopCamera();
+  setStatus("Kamera dimatikan.");
+});
+
+copyResultBtn.addEventListener("click", async () => {
+  const value = qrReaderText.value;
+
+  if (!value) {
+    setStatus("Belum ada hasil untuk disalin.", true);
+    return;
+  }
+
+  try {
+    await navigator.clipboard.writeText(value);
+    setStatus("Hasil berhasil disalin.");
+  } catch {
+    setStatus("Gagal menyalin. Pilih dan salin hasil secara manual.", true);
+  }
+});

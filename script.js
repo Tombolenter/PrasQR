@@ -74,6 +74,28 @@ const fieldTemplates = {
 function setStatus(message, isError = false) {
   statusText.textContent = message;
   statusText.classList.toggle("error", isError);
+
+  if (isError && message) {
+    showErrorToast(message);
+  }
+}
+
+function showErrorToast(message) {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+
+  const existingToasts = container.querySelectorAll(".toast");
+  if (existingToasts.length >= 3) {
+    existingToasts[0].remove();
+  }
+
+  const toast = document.createElement("div");
+  toast.className = "toast";
+  toast.setAttribute("role", "alert");
+  toast.textContent = message;
+  container.appendChild(toast);
+
+  setTimeout(() => toast.remove(), 4000);
 }
 
 function renderFields() {
@@ -696,6 +718,7 @@ const switchCameraBtn = document.getElementById("switchCameraBtn");
 const qrReaderCanvas = document.getElementById("qrReaderCanvas");
 const qrReaderResult = document.getElementById("qrReaderResult");
 const qrReaderText = document.getElementById("qrReaderText");
+const qrReaderLink = document.getElementById("qrReaderLink");
 const copyResultBtn = document.getElementById("copyResultBtn");
 
 let cameraStream = null;
@@ -703,6 +726,20 @@ let cameraFrame = null;
 let lastDecodedValue = "";
 let currentFacing = "user";
 let torchEnabled = false;
+
+function getSafeWebURL(value) {
+  const trimmed = value.trim();
+  const withProtocol = /^www\./i.test(trimmed)
+    ? `https://${trimmed}`
+    : trimmed;
+
+  try {
+    const url = new URL(withProtocol);
+    return ["http:", "https:"].includes(url.protocol) ? url.href : null;
+  } catch {
+    return null;
+  }
+}
 
 function showDecodedResult(value) {
   if (!value || value === lastDecodedValue) {
@@ -715,6 +752,27 @@ function showDecodedResult(value) {
   }
   qrReaderResult.classList.remove("hidden");
   qrReaderText.value = value;
+
+  const webURL = getSafeWebURL(value);
+  if (webURL) {
+    qrReaderLink.href = webURL;
+    qrReaderLink.textContent = `Buka link: ${webURL}`;
+    qrReaderLink.classList.remove("hidden");
+    qrReaderLink.hidden = false;
+
+    setTimeout(() => {
+      const openedWindow = window.open(webURL, "_blank", "noopener,noreferrer");
+
+      if (!openedWindow) {
+        window.location.assign(webURL);
+      }
+    }, 250);
+  } else {
+    qrReaderLink.href = "#";
+    qrReaderLink.textContent = "Buka link";
+    qrReaderLink.classList.add("hidden");
+    qrReaderLink.hidden = true;
+  }
 
   setStatus("Isi QR Code berhasil dibaca.");
 }
@@ -742,6 +800,10 @@ function decodeImage(image) {
   } else {
     qrReaderResult.classList.remove("hidden");
     qrReaderText.value = "";
+    qrReaderLink.href = "#";
+    qrReaderLink.textContent = "Buka link";
+    qrReaderLink.classList.add("hidden");
+    qrReaderLink.hidden = true;
     setStatus("QR Code tidak ditemukan pada gambar.", true);
   }
 }

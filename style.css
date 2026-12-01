@@ -177,12 +177,13 @@ h1 span {
 }
 
 .editor, .preview-panel {
-  background: rgba(230, 233, 230, .84);
-  border: 1px solid rgba(255, 255, 255, .58);
+  color: #f1f4ed;
+  background: rgba(52, 56, 49, .9);
+  border: 1px solid rgba(255, 255, 255, .2);
   border-radius: 20px;
   box-shadow:
-    0 18px 48px rgba(0, 0, 0, .14),
-    inset 0 1px 0 rgba(255, 255, 255, .72);
+    0 18px 48px rgba(0, 0, 0, .3),
+    inset 0 1px 0 rgba(255, 255, 255, .16);
   backdrop-filter: blur(18px);
 }
 
@@ -204,13 +205,13 @@ h1 span {
   height: 36px;
   flex: 0 0 36px;
   border-radius: 11px;
-  border: 1px solid rgba(31, 41, 31, .12);
-  background: rgba(107, 114, 107, .14);
-  color: #4b5149;
+  border: 1px solid rgba(255, 255, 255, .22);
+  background: rgba(25, 28, 24, .38);
+  color: #f1f4ed;
   font-size: 13px;
   font-weight: 700;
   backdrop-filter: blur(10px);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .65);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14);
 }
 
 .section-heading h2 {
@@ -220,7 +221,7 @@ h1 span {
 
 .section-heading p, .helper, .logo-heading p {
   margin: 0;
-  color: var(--muted);
+  color: rgba(241, 244, 237, .7);
   font-size: 12px;
 }
 
@@ -600,7 +601,7 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
 .status {
   min-height: 16px;
   margin: 10px 0 0;
-  color: var(--muted);
+  color: rgba(241, 244, 237, .7);
   font-size: 12px;
 }
 
@@ -631,14 +632,14 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
   min-height: 300px;
   margin: 22px 0;
   padding: 18px;
-  border: 1px dashed rgba(102, 110, 102, .3);
+  border: 1px dashed rgba(255, 255, 255, .22);
   border-radius: 16px;
-  background: rgba(248, 249, 248, .62);
+  background: rgba(18, 20, 17, .66);
   backdrop-filter: blur(12px);
 }
 
 .qr-placeholder {
-  color: #a1a1aa;
+  color: rgba(241, 244, 237, .65);
 }
 
 .qr-placeholder span {
@@ -671,7 +672,7 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
 }
 
 .preview-panel > p {
-  color: var(--muted);
+  color: rgba(241, 244, 237, .7);
   font-size: 12px;
   line-height: 1.6;
 }
@@ -838,17 +839,17 @@ select:focus, .field input:focus, .field textarea:focus, .color-control input:fo
 .reader-result {
   margin-top: 12px;
   padding: 12px;
-  border: 1px solid rgba(255, 255, 255, .58);
+  border: 1px solid rgba(255, 255, 255, .18);
   border-radius: 10px;
-  background: rgba(225, 229, 225, .7);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .7);
+  background: rgba(20, 22, 18, .64);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
   backdrop-filter: blur(14px);
 }
 
 .reader-result span {
   display: block;
   margin-bottom: 7px;
-  color: var(--muted);
+  color: rgba(241, 244, 237, .68);
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;

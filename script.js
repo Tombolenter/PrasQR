@@ -1,9 +1,15 @@
+if ("scrollRestoration" in history) {
+  history.scrollRestoration = "manual";
+}
+
 const qrType = document.getElementById("qrType");
 const dynamicFields = document.getElementById("dynamicFields");
 const foreground = document.getElementById("foreground");
 const background = document.getElementById("background");
 const foregroundHex = document.getElementById("foregroundHex");
 const backgroundHex = document.getElementById("backgroundHex");
+const foregroundTrigger = document.getElementById("foregroundTrigger");
+const backgroundTrigger = document.getElementById("backgroundTrigger");
 const logoToggle = document.getElementById("logoToggle");
 const logoControls = document.getElementById("logoControls");
 const logoFile = document.getElementById("logoFile");
@@ -264,9 +270,27 @@ function clearPaletteSelection() {
   });
 }
 
+function preserveHexPrefix(input) {
+  input.addEventListener("input", () => {
+    const value = input.value;
+    const normalized = `#${value.replace(/^#+/, "")}`;
+
+    if (value !== normalized) {
+      const caret = input.selectionStart || 0;
+      input.value = normalized;
+      const position = Math.max(1, caret + (value.startsWith("#") ? 0 : 1));
+      input.setSelectionRange(position, position);
+    }
+  });
+}
+
+preserveHexPrefix(foregroundHex);
+preserveHexPrefix(backgroundHex);
+
 function syncColorInputs(colorInput, hexInput) {
-  colorInput.addEventListener("input", () => {
+  colorInput.addEventListener("change", () => {
     hexInput.value = colorInput.value.toUpperCase();
+    document.getElementById(`${colorInput.id}Trigger`).style.backgroundColor = colorInput.value;
     clearPaletteSelection();
     validateQRContrast(true);
   });
@@ -277,6 +301,7 @@ function syncColorInputs(colorInput, hexInput) {
     if (isValidHex(value)) {
       colorInput.value = value;
       hexInput.value = value.toUpperCase();
+      document.getElementById(`${colorInput.id}Trigger`).style.backgroundColor = colorInput.value;
       clearPaletteSelection();
       validateQRContrast(true);
     } else {
@@ -288,12 +313,192 @@ function syncColorInputs(colorInput, hexInput) {
 syncColorInputs(foreground, foregroundHex);
 syncColorInputs(background, backgroundHex);
 
+function hexToHsv(hex) {
+  const [red, green, blue] = hex.slice(1).match(/../g).map(value => parseInt(value, 16) / 255);
+  const maximum = Math.max(red, green, blue);
+  const minimum = Math.min(red, green, blue);
+  const delta = maximum - minimum;
+  let hue = 0;
+
+  if (delta) {
+    if (maximum === red) {
+      hue = 60 * (((green - blue) / delta) % 6);
+    } else if (maximum === green) {
+      hue = 60 * ((blue - red) / delta + 2);
+    } else {
+      hue = 60 * ((red - green) / delta + 4);
+    }
+  }
+
+  return {
+    h: (hue + 360) % 360,
+    s: maximum === 0 ? 0 : delta / maximum,
+    v: maximum
+  };
+}
+
+function hsvToHex({ h, s, v }) {
+  const chroma = v * s;
+  const second = chroma * (1 - Math.abs((h / 60) % 2 - 1));
+  const offset = v - chroma;
+  let rgb;
+
+  if (h < 60) rgb = [chroma, second, 0];
+  else if (h < 120) rgb = [second, chroma, 0];
+  else if (h < 180) rgb = [0, chroma, second];
+  else if (h < 240) rgb = [0, second, chroma];
+  else if (h < 300) rgb = [second, 0, chroma];
+  else rgb = [chroma, 0, second];
+
+  return `#${rgb.map(channel => Math.round((channel + offset) * 255)
+    .toString(16).padStart(2, "0")).join("")}`;
+}
+
+function setupColorPicker(colorInput) {
+  const root = colorInput.closest(".color-control");
+  const trigger = document.getElementById(`${colorInput.id}Trigger`);
+  const popover = document.getElementById(`${colorInput.id}Picker`);
+  const saturation = document.getElementById(`${colorInput.id}Saturation`);
+  const hueSlider = document.getElementById(`${colorInput.id}Hue`);
+  const draftHex = document.getElementById(`${colorInput.id}DraftHex`);
+  const eyedropperButton = document.getElementById(`${colorInput.id}Eyedropper`);
+  const confirmButton = document.getElementById(`${colorInput.id}Confirm`);
+  const handle = saturation.querySelector(".saturation-handle");
+  const colorPreview = popover.querySelector(".picker-color-preview");
+  let hsv = hexToHsv(colorInput.value);
+
+  function updatePicker() {
+    const color = hsvToHex(hsv);
+    const hueColor = `hsl(${hsv.h}, 100%, 50%)`;
+
+    saturation.style.backgroundImage =
+      `linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, ${hueColor})`;
+    handle.style.left = `${hsv.s * 100}%`;
+    handle.style.top = `${(1 - hsv.v) * 100}%`;
+    hueSlider.value = String(Math.round(hsv.h));
+    draftHex.value = color.toUpperCase();
+    colorPreview.style.backgroundColor = color;
+    saturation.setAttribute("aria-valuenow", String(Math.round(hsv.s * 100)));
+    saturation.setAttribute(
+      "aria-valuetext",
+      `Saturasi ${Math.round(hsv.s * 100)}%, kecerahan ${Math.round(hsv.v * 100)}%`
+    );
+  }
+
+  function closePicker() {
+    popover.hidden = true;
+    trigger.setAttribute("aria-expanded", "false");
+  }
+
+  function openPicker() {
+    document.querySelectorAll(".color-picker-popover").forEach(otherPicker => {
+      otherPicker.hidden = true;
+    });
+    document.querySelectorAll(".color-picker-trigger").forEach(otherTrigger => {
+      otherTrigger.setAttribute("aria-expanded", "false");
+    });
+
+    hsv = hexToHsv(colorInput.value);
+    updatePicker();
+    popover.hidden = false;
+    trigger.setAttribute("aria-expanded", "true");
+  }
+
+  function updateFromPointer(event) {
+    const bounds = saturation.getBoundingClientRect();
+    const clamp = value => Math.min(1, Math.max(0, value));
+
+    hsv.s = clamp((event.clientX - bounds.left) / bounds.width);
+    hsv.v = 1 - clamp((event.clientY - bounds.top) / bounds.height);
+    updatePicker();
+  }
+
+  trigger.setAttribute("aria-haspopup", "dialog");
+  trigger.setAttribute("aria-expanded", "false");
+  trigger.style.backgroundColor = colorInput.value;
+  trigger.addEventListener("click", () => {
+    if (popover.hidden) openPicker();
+    else closePicker();
+  });
+
+  saturation.addEventListener("pointerdown", event => {
+    saturation.setPointerCapture(event.pointerId);
+    updateFromPointer(event);
+  });
+  saturation.addEventListener("pointermove", event => {
+    if (saturation.hasPointerCapture(event.pointerId)) {
+      updateFromPointer(event);
+    }
+  });
+  saturation.addEventListener("keydown", event => {
+    const step = event.shiftKey ? 0.1 : 0.02;
+    if (event.key === "ArrowLeft") hsv.s = Math.max(0, hsv.s - step);
+    else if (event.key === "ArrowRight") hsv.s = Math.min(1, hsv.s + step);
+    else if (event.key === "ArrowUp") hsv.v = Math.min(1, hsv.v + step);
+    else if (event.key === "ArrowDown") hsv.v = Math.max(0, hsv.v - step);
+    else return;
+
+    event.preventDefault();
+    updatePicker();
+  });
+  hueSlider.addEventListener("input", () => {
+    hsv.h = Number(hueSlider.value);
+    updatePicker();
+  });
+  preserveHexPrefix(draftHex);
+  draftHex.addEventListener("change", () => {
+    if (isValidHex(draftHex.value.trim())) {
+      hsv = hexToHsv(draftHex.value.trim());
+    }
+    updatePicker();
+  });
+  eyedropperButton.addEventListener("click", async () => {
+    if (!window.isSecureContext || typeof window.EyeDropper !== "function") {
+      setStatus("Pemilih warna dari layar tidak didukung browser ini. Gunakan Chrome atau Edge melalui HTTPS.", true);
+      return;
+    }
+
+    try {
+      const eyeDropper = new window.EyeDropper();
+      const result = await eyeDropper.open();
+      hsv = hexToHsv(result.sRGBHex);
+      updatePicker();
+    } catch (error) {
+      if (error && error.name === "AbortError") return;
+      setStatus(
+        error instanceof Error ? `Gagal mengambil warna dari layar: ${error.message}` : "Gagal mengambil warna dari layar.",
+        true
+      );
+    }
+  });
+  confirmButton.addEventListener("click", () => {
+    colorInput.value = hsvToHex(hsv);
+    colorInput.dispatchEvent(new Event("change", { bubbles: true }));
+    closePicker();
+    trigger.focus();
+  });
+  document.addEventListener("pointerdown", event => {
+    if (!root.contains(event.target)) closePicker();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.key === "Escape" && !popover.hidden) {
+      closePicker();
+      trigger.focus();
+    }
+  });
+}
+
+setupColorPicker(foreground);
+setupColorPicker(background);
+
 document.querySelectorAll(".swatch").forEach(button => {
   button.addEventListener("click", () => {
     foreground.value = button.dataset.foreground;
     background.value = button.dataset.background;
     foregroundHex.value = foreground.value.toUpperCase();
     backgroundHex.value = background.value.toUpperCase();
+    foregroundTrigger.style.backgroundColor = foreground.value;
+    backgroundTrigger.style.backgroundColor = background.value;
 
     clearPaletteSelection();
     button.classList.add("active");
@@ -993,3 +1198,67 @@ copyResultBtn.addEventListener("click", async () => {
     setStatus("Gagal menyalin. Pilih dan salin hasil secara manual.", true);
   }
 });
+
+function resetPageState() {
+  stopCamera();
+
+  document.querySelectorAll("input, textarea, select").forEach(control => {
+    if (control.type === "file") {
+      control.value = "";
+    } else if (control.type === "checkbox") {
+      control.checked = control.defaultChecked;
+    } else if (control.tagName === "SELECT") {
+      const defaultOption = Array.from(control.options).find(option => option.defaultSelected) || control.options[0];
+      control.value = defaultOption.value;
+    } else {
+      control.value = control.defaultValue;
+    }
+  });
+
+  logoImage = null;
+  logoDataURL = null;
+  generatedForeground = foreground.value;
+  generatedBackground = background.value;
+  foregroundTrigger.style.backgroundColor = foreground.value;
+  backgroundTrigger.style.backgroundColor = background.value;
+  generatedLogoImage = null;
+  generatedLogoDataURL = null;
+  finalCanvas = null;
+  qrMatrix = null;
+  qrOutput.innerHTML = "";
+  qrOutput.style.display = "none";
+  qrPlaceholder.style.display = "block";
+  downloadBtn.disabled = true;
+  previewTitle.textContent = "QR Code kamu";
+  previewDescription.textContent = "Masukkan konten, lalu tekan tombol buat QR Code.";
+  logoControls.classList.toggle("hidden", !logoToggle.checked);
+
+  document.querySelectorAll(".swatch").forEach(button => {
+    const isDefault = button.dataset.foreground === foreground.value
+      && button.dataset.background === background.value;
+    button.classList.toggle("active", isDefault);
+  });
+
+  document.querySelectorAll(".color-picker-popover").forEach(picker => {
+    picker.hidden = true;
+  });
+  document.querySelectorAll(".color-picker-trigger").forEach(trigger => {
+    trigger.setAttribute("aria-expanded", "false");
+  });
+
+  lastDecodedValue = "";
+  currentFacing = "user";
+  torchEnabled = false;
+  qrReaderResult.classList.add("hidden");
+  qrReaderText.value = "";
+  qrReaderLink.href = "#";
+  qrReaderLink.textContent = "Buka link";
+  qrReaderLink.classList.add("hidden");
+  qrReaderLink.hidden = true;
+  document.getElementById("toastContainer").innerHTML = "";
+  renderFields();
+  setStatus("");
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("pageshow", resetPageState);

@@ -53,17 +53,53 @@
 
         <div class="color-grid">
           <div>
-            <label for="foreground">Warna QR</label>
+            <label for="foregroundHex">Warna QR</label>
             <div class="color-control">
-              <input type="color" id="foreground" value="#171717">
+              <button type="button" class="color-picker-trigger" id="foregroundTrigger" aria-label="Pilih warna QR"></button>
+              <input type="color" id="foreground" value="#171717" hidden>
               <input type="text" id="foregroundHex" value="#171717" maxlength="7" aria-label="Kode HEX warna QR">
+              <div class="color-picker-popover" id="foregroundPicker" role="dialog" aria-label="Pilih warna QR" hidden>
+                <div class="picker-header">
+                  <span>Pilih warna QR</span>
+                  <button type="button" class="picker-confirm" id="foregroundConfirm" aria-label="Konfirmasi warna QR">✓</button>
+                </div>
+                <div class="saturation-area" id="foregroundSaturation" role="slider" tabindex="0" aria-label="Saturasi dan kecerahan warna" aria-valuemin="0" aria-valuemax="100">
+                  <span class="saturation-handle"></span>
+                </div>
+                <input class="hue-slider" id="foregroundHue" type="range" min="0" max="359" value="0" aria-label="Pilih rona warna">
+                <div class="picker-hex-row">
+                  <span class="picker-color-preview"></span>
+                  <input class="picker-hex" id="foregroundDraftHex" type="text" value="#171717" maxlength="7" aria-label="Kode HEX warna pilihan">
+                  <button type="button" class="eyedropper-button" id="foregroundEyedropper" aria-label="Ambil warna dari layar" title="Ambil warna dari layar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M5 19l7.8-7.8m-8.8 9 2.3-.5 8.8-8.8-2.8-2.8-8.8 8.8L3 20.2Z" /></svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
           <div>
-            <label for="background">Warna latar</label>
+            <label for="backgroundHex">Warna Background</label>
             <div class="color-control">
-              <input type="color" id="background" value="#ffffff">
+              <button type="button" class="color-picker-trigger" id="backgroundTrigger" aria-label="Pilih warna latar"></button>
+              <input type="color" id="background" value="#ffffff" hidden>
               <input type="text" id="backgroundHex" value="#ffffff" maxlength="7" aria-label="Kode HEX warna latar">
+              <div class="color-picker-popover" id="backgroundPicker" role="dialog" aria-label="Pilih warna latar" hidden>
+                <div class="picker-header">
+                  <span>Pilih warna latar</span>
+                  <button type="button" class="picker-confirm" id="backgroundConfirm" aria-label="Konfirmasi warna latar">✓</button>
+                </div>
+                <div class="saturation-area" id="backgroundSaturation" role="slider" tabindex="0" aria-label="Saturasi dan kecerahan warna" aria-valuemin="0" aria-valuemax="100">
+                  <span class="saturation-handle"></span>
+                </div>
+                <input class="hue-slider" id="backgroundHue" type="range" min="0" max="359" value="0" aria-label="Pilih rona warna">
+                <div class="picker-hex-row">
+                  <span class="picker-color-preview"></span>
+                  <input class="picker-hex" id="backgroundDraftHex" type="text" value="#ffffff" maxlength="7" aria-label="Kode HEX warna pilihan">
+                  <button type="button" class="eyedropper-button" id="backgroundEyedropper" aria-label="Ambil warna dari layar" title="Ambil warna dari layar">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14.5 6.5 3 3M5 19l7.8-7.8m-8.8 9 2.3-.5 8.8-8.8-2.8-2.8-8.8 8.8L3 20.2Z" /></svg>
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </div>
@@ -119,61 +155,61 @@
         <p id="previewDescription">Masukkan konten, lalu tekan tombol buat QR Code.</p>
 
         <div class="export-options">
-  <div>
-    <label for="downloadFormat">Format file</label>
-    <select id="downloadFormat">
-      <option value="png">PNG</option>
-      <option value="svg">SVG</option>
-      <option value="pdf">PDF</option>
-      <option value="eps">EPS</option>
-      <option value="jpg">JPG</option>
-    </select>
-  </div>
+          <div>
+            <label for="downloadFormat">Format file</label>
+            <select id="downloadFormat">
+              <option value="png">PNG</option>
+              <option value="svg">SVG</option>
+              <option value="pdf">PDF</option>
+              <option value="eps">EPS</option>
+              <option value="jpg">JPG</option>
+            </select>
+          </div>
 
-  <div>
-    <label for="downloadSize">Ukuran QR</label>
-    <select id="downloadSize">
-      <option value="1000">1000 × 1000 px</option>
-      <option value="2000" selected>2000 × 2000 px</option>
-      <option value="4000">4000 × 4000 px</option>
-      <option value="6000">6000 × 6000 px</option>
-    </select>
-  </div>
-</div>
+          <div>
+            <label for="downloadSize">Ukuran QR</label>
+            <select id="downloadSize">
+              <option value="1000">1000 × 1000 px</option>
+              <option value="2000" selected>2000 × 2000 px</option>
+              <option value="4000">4000 × 4000 px</option>
+              <option value="6000">6000 × 6000 px</option>
+            </select>
+          </div>
+        </div>
 
-<button class="download-button" id="downloadBtn" disabled>
-  <span>↓</span> Download QR Code
-</button>
-<p class="preview-footnote">Pilih format dan ukuran sebelum mengunduh.</p>
+        <button class="download-button" id="downloadBtn" disabled>
+          <span>↓</span> Download QR Code
+        </button>
+        <p class="preview-footnote">Pilih format dan ukuran sebelum mengunduh.</p>
 
-<div class="reader-panel">
-  <h2>Pindai QR Code</h2>
-  <p class="reader-description">Unggah gambar atau gunakan kamera perangkat.</p>
+        <div class="reader-panel">
+          <h2>Pindai QR Code</h2>
+          <p class="reader-description">Unggah gambar atau gunakan kamera perangkat.</p>
 
-  <div class="reader-actions">
-    <label class="reader-button" for="qrImageInput">Unggah QR</label>
-    <input type="file" id="qrImageInput" accept="image/*" hidden>
-    <button type="button" class="reader-button" id="cameraBtn">Buka kamera</button>
-    <button type="button" class="reader-button stop hidden" id="cameraStopBtn">Matikan kamera</button>
-  </div>
+          <div class="reader-actions">
+            <label class="reader-button" for="qrImageInput">Unggah QR</label>
+            <input type="file" id="qrImageInput" accept="image/*" hidden>
+            <button type="button" class="reader-button" id="cameraBtn">Buka kamera</button>
+            <button type="button" class="reader-button stop hidden" id="cameraStopBtn">Matikan kamera</button>
+          </div>
 
-  <div id="qrCameraPreview" class="camera-preview hidden">
-    <video id="qrVideo" playsinline muted></video>
-    <div class="scan-frame" aria-hidden="true"></div>
-    <div class="camera-controls">
-      <button type="button" class="camera-control hidden" id="torchBtn" aria-label="Nyalakan senter">Nyalakan senter</button>
-      <button type="button" class="camera-control" id="switchCameraBtn" aria-label="Ganti kamera">Ganti kamera</button>
-    </div>
-  </div>
-  <canvas id="qrReaderCanvas" hidden></canvas>
+          <div id="qrCameraPreview" class="camera-preview hidden">
+            <video id="qrVideo" playsinline muted></video>
+            <div class="scan-frame" aria-hidden="true"></div>
+            <div class="camera-controls">
+              <button type="button" class="camera-control hidden" id="torchBtn" aria-label="Nyalakan senter">Nyalakan senter</button>
+              <button type="button" class="camera-control" id="switchCameraBtn" aria-label="Ganti kamera">Ganti kamera</button>
+            </div>
+          </div>
+          <canvas id="qrReaderCanvas" hidden></canvas>
 
-  <div id="qrReaderResult" class="reader-result hidden">
-    <span>Hasil pemindaian</span>
-    <textarea id="qrReaderText" readonly placeholder="Isi QR akan muncul di sini"></textarea>
-    <a id="qrReaderLink" class="reader-link hidden" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka link</a>
-    <button type="button" class="copy-result" id="copyResultBtn">Salin hasil</button>
-  </div>
-</div>
+          <div id="qrReaderResult" class="reader-result hidden">
+            <span>Hasil pemindaian</span>
+            <textarea id="qrReaderText" readonly placeholder="Isi QR akan muncul di sini"></textarea>
+            <a id="qrReaderLink" class="reader-link hidden" href="#" target="_blank" rel="noopener noreferrer" hidden>Buka link</a>
+            <button type="button" class="copy-result" id="copyResultBtn">Salin hasil</button>
+          </div>
+        </div>
       </aside>
     </section>
 

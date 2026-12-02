@@ -576,7 +576,7 @@ function drawFinalQR() {
     const y = (canvas.height - size) / 2;
     const padding = size * 0.12;
 
-    ctx.fillStyle = generatedBackground;
+    ctx.fillStyle = "#FFFFFF";
     ctx.beginPath();
     ctx.roundRect(
       x - padding,
@@ -696,7 +696,7 @@ function saveCanvasBlob(canvas, mimeType, filename, quality) {
 }
 
 function getWhiteMargin(size) {
-  return Math.min(Math.round(96 / 2.54), Math.floor(size / 2));
+  return Math.max(Math.ceil(size * 0.1), Math.ceil(96 / 2.54));
 }
 
 function createSizedCanvas(size) {
@@ -747,7 +747,7 @@ function createSVG(size) {
 
     logo = `
       <rect x="${x}" y="${y}" width="${boxSize}" height="${boxSize}"
-            rx="${logoSize * 0.12}" fill="${generatedBackground}"/>
+            rx="${logoSize * 0.12}" fill="#FFFFFF"/>
       <defs>
         <clipPath id="logoClip">
           <rect x="${imageX}" y="${imageY}" width="${logoSize}" height="${logoSize}"
@@ -807,7 +807,7 @@ function createEPS(size) {
 
     logoCanvas.width = rasterSize;
     logoCanvas.height = rasterSize;
-    logoContext.fillStyle = generatedBackground;
+    logoContext.fillStyle = "#FFFFFF";
     logoContext.beginPath();
     logoContext.roundRect(0, 0, rasterSize, rasterSize, logoSize * 0.12);
     logoContext.fill();
